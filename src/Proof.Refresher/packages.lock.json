@@ -45,9 +45,9 @@
       },
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
-        "requested": "[10.0.10, )",
-        "resolved": "10.0.10",
-        "contentHash": "f5VCIE7AJpd5YvzNTeMGVzQIgyE9tX+AreTYwQF+REbu+DZo/2Ae+jNSwhPEYrVz6RRkd7y8ubXjk6Nn6Ka+Cg=="
+        "requested": "[10.0.12, )",
+        "resolved": "10.0.12",
+        "contentHash": "Pzok42YEHk4YzKITNXY8JPuoafWkVhiZULXC2q5RVWzD8ZP776No8JBLQv1yisNr6ffeSDL/Or1XaDhW8/oXLg=="
       },
       "System.Management": {
         "type": "Direct",
@@ -57,12 +57,6 @@
         "dependencies": {
           "System.CodeDom": "10.0.14"
         }
-      },
-      "YamlDotNet": {
-        "type": "Direct",
-        "requested": "[18.1.0, )",
-        "resolved": "18.1.0",
-        "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
@@ -368,10 +362,22 @@
           "System.Diagnostics.EventLog": "10.0.14"
         }
       },
+      "YamlDotNet": {
+        "type": "Transitive",
+        "resolved": "18.1.0",
+        "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
+      },
+      "proof.notes": {
+        "type": "Project",
+        "dependencies": {
+          "YamlDotNet": "[18.1.0, )"
+        }
+      },
       "proof.shared": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.IdentityModel.JsonWebTokens": "[8.23.0, )"
+          "Microsoft.IdentityModel.JsonWebTokens": "[8.23.0, )",
+          "Proof.Notes": "[1.0.0, )"
         }
       }
     },

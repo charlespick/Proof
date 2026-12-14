@@ -587,14 +587,20 @@
           "Microsoft.Extensions.Hosting": "[10.0.14, )",
           "Microsoft.Extensions.Hosting.WindowsServices": "[10.0.14, )",
           "Proof.Shared": "[1.0.0, )",
-          "System.Management": "[10.0.14, )",
+          "System.Management": "[10.0.14, )"
+        }
+      },
+      "proof.notes": {
+        "type": "Project",
+        "dependencies": {
           "YamlDotNet": "[18.1.0, )"
         }
       },
       "proof.shared": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.IdentityModel.JsonWebTokens": "[8.23.0, )"
+          "Microsoft.IdentityModel.JsonWebTokens": "[8.23.0, )",
+          "Proof.Notes": "[1.0.0, )"
         }
       }
     },

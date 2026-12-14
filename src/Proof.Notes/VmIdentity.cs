@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 
-namespace Proof.Shared;
+namespace Proof.Notes;
 
 /// <summary>
 /// What a VM is for, from the <c>identity:</c> block in its notes: a tenant, an ID the operator assigns, and security

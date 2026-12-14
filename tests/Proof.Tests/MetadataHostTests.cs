@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Proof.Notes;
 using Proof.Refresher;
 using Proof.Refresher.Metadata;
 using Proof.Shared;

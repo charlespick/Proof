@@ -43,10 +43,17 @@
           "Microsoft.IdentityModel.Logging": "8.23.0"
         }
       },
+      "proof.notes": {
+        "type": "Project",
+        "dependencies": {
+          "YamlDotNet": "[18.1.0, )"
+        }
+      },
       "proof.shared": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.IdentityModel.JsonWebTokens": "[8.23.0, )"
+          "Microsoft.IdentityModel.JsonWebTokens": "[8.23.0, )",
+          "Proof.Notes": "[1.0.0, )"
         }
       }
     },

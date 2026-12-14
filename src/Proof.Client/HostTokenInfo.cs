@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Proof.Notes;
 using Proof.Shared;
 
 namespace Proof.Client;

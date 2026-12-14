@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
+using Proof.Notes;
 using Proof.Shared;
 
 namespace Proof.Refresher.Metadata;
@@ -53,7 +54,7 @@ public sealed partial class MetadataRequestHandler(
         {
             return options.Value.UnsetMetadataHandler == UnsetMetadataHandlers.NotFound
                 ? new MetadataResponse(MetadataResponseStatus.NotEnrolled)
-                : VmMetadataBlock.BasicResponse(InstanceIdFor(settings.BiosGuid), HostnameFrom(settings.Name));
+                : MetadataResponses.Basic(InstanceIdFor(settings.BiosGuid), HostnameFrom(settings.Name));
         }
 
         if (block.Provisioning != ProvisioningStatus.Pending && block.SensitiveCount > 0)

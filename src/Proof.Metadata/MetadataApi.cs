@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using Microsoft.AspNetCore.Http;
+using Proof.Notes;
 using Proof.Shared;
 
 namespace Proof.Metadata;

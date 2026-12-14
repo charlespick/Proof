@@ -32,7 +32,7 @@ Set the pieces up in this order:
 4. **[Put the client in your VM images](docs/client.md)**, point it at the issuer, and request your first token.
 5. **[Read about security](docs/security.md)** before you rely on it: what each part trusts, who can set a VM's identity, what a process inside a VM can do, and how Proof compares to the EC2 metadata service.
 
-Packages are on the [releases page](https://github.com/charlespick/Proof/releases): MSIs for the refresher and the Windows client, a `.deb` for the Linux client, and the issuer image at `ghcr.io/charlespick/proof-issuer`.
+Packages are on the [releases page](https://github.com/charlespick/Proof/releases): MSIs for the refresher and the Windows client, a `.deb` for the Linux client, and the issuer image at `ghcr.io/charlespick/proof-issuer`. Tools that write VM notes, such as deployment scripts, can use the [`Proof.Notes`](src/Proof.Notes/README.md) library on NuGet to read and write the metadata block by the refresher's own rules.
 
 ## Status
 

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>Proof.Notes</PackageId>
+    <Description>Reads and writes the Proof metadata block in a Hyper-V VM's notes: instance metadata, workload identity and provisioning status, held to the same rules the Proof refresher applies.</Description>
+    <Authors>Charles Pickering</Authors>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/charlespick/Proof</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/charlespick/Proof</RepositoryUrl>
+    <PackageTags>hyper-v;cloud-init;cloudbase-init;openstack;workload-identity</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>

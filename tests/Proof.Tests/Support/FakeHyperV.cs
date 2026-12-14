@@ -171,7 +171,7 @@ public sealed class ManualTime(DateTimeOffset start) : TimeProvider
 }
 
 /// <summary>Notes with a block holding an identity, as an operator would write them.</summary>
-public static class Notes
+public static class TestNotes
 {
     public static string WithIdentity(string tenant = TestHost.Tenant, string assignedId = TestHost.AssignedId, string securityTags = "[puppet, ssh-ca]") =>
         "Owned by the web team.\r\n"
