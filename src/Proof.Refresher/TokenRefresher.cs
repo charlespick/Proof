@@ -1,4 +1,5 @@
 using System.Diagnostics.Metrics;
+using Proof.Notes;
 using Proof.Refresher.Metadata;
 using Proof.Shared;
 

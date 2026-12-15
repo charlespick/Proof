@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Security.Principal;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Proof.Notes;
 using Proof.Refresher;
 using Proof.Refresher.Metadata;
 
@@ -264,7 +265,7 @@ internal static class Commands
             Console.WriteLine($"Provisioning {block.Provisioning}");
             Console.WriteLine($"Sensitive    {block.SensitiveCount} values not yet cleared");
             var response = block.ToResponse(MetadataRequestHandler.InstanceIdFor(vm.BiosGuid), MetadataRequestHandler.HostnameFrom(vm.Name));
-            Console.WriteLine($"Serves       {string.Join(", ", VmMetadataBlock.ServedNames(response))}");
+            Console.WriteLine($"Serves       {string.Join(", ", MetadataResponses.ServedNames(response))}");
             return 0;
         }
         catch (VmMetadataException ex)
@@ -276,7 +277,7 @@ internal static class Commands
 
     public static async Task<int> MetadataFinishAsync(string nameOrId, string result)
     {
-        if (!Proof.Shared.ProvisioningStatus.IsFinishResult(result))
+        if (!ProvisioningStatus.IsFinishResult(result))
         {
             return Usage();
         }

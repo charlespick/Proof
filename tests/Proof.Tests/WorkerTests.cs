@@ -14,8 +14,8 @@ namespace Proof.Tests;
 /// </summary>
 public sealed class WorkerTests : IAsyncDisposable
 {
-    private static readonly VirtualMachine Web01 = new(TestHost.VmId, "web01", Notes.WithIdentity());
-    private static readonly VirtualMachine Db01 = new("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "db01", Notes.WithIdentity(assignedId: "db01"));
+    private static readonly VirtualMachine Web01 = new(TestHost.VmId, "web01", TestNotes.WithIdentity());
+    private static readonly VirtualMachine Db01 = new("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "db01", TestNotes.WithIdentity(assignedId: "db01"));
     private static readonly TimeSpan Soon = TimeSpan.FromSeconds(5);
 
     private readonly ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -86,7 +86,7 @@ public sealed class WorkerTests : IAsyncDisposable
         await WaitUntil(() => hyperV.HasToken(Web01), "the first pass");
         var first = hyperV.Token(Web01);
 
-        hyperV.SetNotes(Web01, Notes.WithIdentity(securityTags: "[puppet]"));
+        hyperV.SetNotes(Web01, TestNotes.WithIdentity(securityTags: "[puppet]"));
 
         await WaitUntil(() => hyperV.Token(Web01) != first, "the notes change to trigger a pass");
     }
@@ -98,7 +98,7 @@ public sealed class WorkerTests : IAsyncDisposable
         await StartWorkerAsync();
         await WaitUntil(() => hyperV.HasToken(Web01), "the first pass");
 
-        hyperV.SetNotes(Web01, Notes.WithoutIdentity);
+        hyperV.SetNotes(Web01, TestNotes.WithoutIdentity);
 
         await WaitUntil(() => !hyperV.HasToken(Web01), "the notes change to remove the token");
     }

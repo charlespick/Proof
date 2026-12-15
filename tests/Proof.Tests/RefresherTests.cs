@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Proof.Issuer;
+using Proof.Notes;
 using Proof.Refresher;
 using Proof.Shared;
 using Proof.Tests.Support;
@@ -16,9 +17,9 @@ namespace Proof.Tests;
 /// <summary>The refresher's signer and refresh loop, checked against the issuer's own validator.</summary>
 public sealed class RefresherTests : IDisposable
 {
-    private static readonly VirtualMachine Web01 = new(TestHost.VmId, "web01", Notes.WithIdentity());
-    private static readonly VirtualMachine Db01 = new("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "db01", Notes.WithIdentity(assignedId: "db01.prod.example.com", securityTags: "[]"));
-    private static readonly VirtualMachine Bare01 = new("bbbbbbbb-cccc-dddd-eeee-ffffffffffff", "bare01", Notes.WithoutIdentity);
+    private static readonly VirtualMachine Web01 = new(TestHost.VmId, "web01", TestNotes.WithIdentity());
+    private static readonly VirtualMachine Db01 = new("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "db01", TestNotes.WithIdentity(assignedId: "db01.prod.example.com", securityTags: "[]"));
+    private static readonly VirtualMachine Bare01 = new("bbbbbbbb-cccc-dddd-eeee-ffffffffffff", "bare01", TestNotes.WithoutIdentity);
 
     private readonly ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
     private readonly ServiceProvider services = new ServiceCollection().AddMetrics().BuildServiceProvider();
@@ -224,7 +225,7 @@ public sealed class RefresherTests : IDisposable
     [Fact]
     public async Task TenantAndAssignedIdAreLowercased()
     {
-        hyperV.Running.Add(Web01 with { Notes = Notes.WithIdentity("ACME", "Web01.Prod.Example.COM") });
+        hyperV.Running.Add(Web01 with { Notes = TestNotes.WithIdentity("ACME", "Web01.Prod.Example.COM") });
 
         await refresher.RefreshAsync(CancellationToken.None);
 
@@ -235,7 +236,7 @@ public sealed class RefresherTests : IDisposable
     [InlineData(null)]
     [InlineData("")]
     [InlineData("Just notes, no block.")]
-    [InlineData(Notes.WithoutIdentity)]
+    [InlineData(TestNotes.WithoutIdentity)]
     public async Task VmWithoutIdentityGetsNoTokenAndLosesAnOldOne(string? notes)
     {
         // A token from before, or from another host before the VM migrated here.
@@ -272,7 +273,7 @@ public sealed class RefresherTests : IDisposable
     [InlineData(TestHost.Tenant, TestHost.AssignedId, "puppet", "must be a list")]
     public async Task InvalidIdentityIsRefusedWithAReasonThatQuotesNoValue(string tenant, string assignedId, string tags, string reason)
     {
-        var vm = Web01 with { Notes = Notes.WithIdentity(tenant, assignedId, tags) };
+        var vm = Web01 with { Notes = TestNotes.WithIdentity(tenant, assignedId, tags) };
         hyperV.Kvp[vm.Id] = new() { [KvpKeys.Token] = "old" };
         hyperV.Running.Add(vm);
 
@@ -291,7 +292,7 @@ public sealed class RefresherTests : IDisposable
     public async Task ABlockThatCannotBeUsedForAnyReasonGivesNoToken()
     {
         // The identity is fine, but the block holding it is not, so none of it is trusted.
-        var vm = Web01 with { Notes = Notes.WithIdentity().Replace("  hostname: web01", "  hostname: !sensitivee web01") };
+        var vm = Web01 with { Notes = TestNotes.WithIdentity().Replace("  hostname: web01", "  hostname: !sensitivee web01") };
         hyperV.Running.Add(vm);
 
         var result = Assert.Single((await refresher.RefreshAsync(CancellationToken.None)).Results);
@@ -306,7 +307,7 @@ public sealed class RefresherTests : IDisposable
         hyperV.Running.Add(Web01);
         await refresher.RefreshAsync(CancellationToken.None);
         var tags = string.Join(", ", Enumerable.Range(0, 16).Select(i => $"{i:x}{new string('s', 62)}"));
-        hyperV.SetNotes(Web01, Notes.WithIdentity(securityTags: $"[{tags}]"));
+        hyperV.SetNotes(Web01, TestNotes.WithIdentity(securityTags: $"[{tags}]"));
 
         var result = Assert.Single((await refresher.RefreshAsync(CancellationToken.None)).Results);
 
@@ -320,7 +321,7 @@ public sealed class RefresherTests : IDisposable
     public async Task IdentityThatDoesNotFitIsReportedOnceUntilItChanges()
     {
         var tags = string.Join(", ", Enumerable.Range(0, 16).Select(i => $"{i:x}{new string('s', 62)}"));
-        var vm = Web01 with { Notes = Notes.WithIdentity(securityTags: $"[{tags}]") };
+        var vm = Web01 with { Notes = TestNotes.WithIdentity(securityTags: $"[{tags}]") };
         hyperV.Running.Add(vm);
         Assert.Equal(VmTokenOutcome.Refused, Assert.Single((await refresher.RefreshAsync(CancellationToken.None)).Results).Outcome);
 
@@ -330,7 +331,7 @@ public sealed class RefresherTests : IDisposable
         Assert.Empty((await refresher.RefreshAsync(CancellationToken.None)).Results);
         Assert.False(refresher.IdentityChanged(vm with { Notes = "Edited.\r\n" + vm.Notes }));
 
-        var fixedVm = hyperV.SetNotes(vm, Notes.WithIdentity());
+        var fixedVm = hyperV.SetNotes(vm, TestNotes.WithIdentity());
         Assert.True(refresher.IdentityChanged(fixedVm));
         Assert.Equal(VmTokenOutcome.Written, Assert.Single((await refresher.RefreshAsync(CancellationToken.None)).Results).Outcome);
     }
@@ -342,7 +343,7 @@ public sealed class RefresherTests : IDisposable
         // change looks like nothing, but this pass is about to write B.
         hyperV.Running.Add(Web01);
         await refresher.RefreshAsync(CancellationToken.None);
-        var b = hyperV.SetNotes(Web01, Notes.WithIdentity(securityTags: "[puppet, admin]"));
+        var b = hyperV.SetNotes(Web01, TestNotes.WithIdentity(securityTags: "[puppet, admin]"));
         bool? sawChange = null;
         hyperV.AfterNextListing = () => sawChange = refresher.IdentityChanged(hyperV.SetNotes(b, Web01.Notes));
 
@@ -360,7 +361,7 @@ public sealed class RefresherTests : IDisposable
         // The start event's pass has read the new VM's notes, and the VM is not yet in this process's state.
         bool? sawChange = null;
         hyperV.Running.Add(Bare01);
-        hyperV.AfterNextListing = () => sawChange = refresher.IdentityChanged(hyperV.SetNotes(Bare01, Notes.WithIdentity(assignedId: "bare01")));
+        hyperV.AfterNextListing = () => sawChange = refresher.IdentityChanged(hyperV.SetNotes(Bare01, TestNotes.WithIdentity(assignedId: "bare01")));
 
         await refresher.RefreshAsync(CancellationToken.None);
 
@@ -392,7 +393,7 @@ public sealed class RefresherTests : IDisposable
     {
         hyperV.Running.Add(Web01);
         await refresher.RefreshAsync(CancellationToken.None);
-        var changed = hyperV.SetNotes(Web01, Notes.WithIdentity(securityTags: "[puppet]"));
+        var changed = hyperV.SetNotes(Web01, TestNotes.WithIdentity(securityTags: "[puppet]"));
         time.Advance(TimeSpan.FromSeconds(5));
 
         Assert.True(refresher.IdentityChanged(changed));
@@ -408,7 +409,7 @@ public sealed class RefresherTests : IDisposable
     {
         hyperV.Running.Add(Web01);
         await refresher.RefreshAsync(CancellationToken.None);
-        var changed = hyperV.SetNotes(Web01, Notes.WithoutIdentity);
+        var changed = hyperV.SetNotes(Web01, TestNotes.WithoutIdentity);
 
         Assert.True(refresher.IdentityChanged(changed));
         Assert.Equal(VmTokenOutcome.NotEnrolled, Assert.Single((await refresher.RefreshAsync(CancellationToken.None)).Results).Outcome);
@@ -420,7 +421,7 @@ public sealed class RefresherTests : IDisposable
     {
         hyperV.Running.Add(Bare01);
         await refresher.RefreshAsync(CancellationToken.None);
-        var changed = hyperV.SetNotes(Bare01, Notes.WithIdentity(assignedId: "bare01"));
+        var changed = hyperV.SetNotes(Bare01, TestNotes.WithIdentity(assignedId: "bare01"));
 
         Assert.True(refresher.IdentityChanged(changed));
         Assert.Equal(VmTokenOutcome.Written, Assert.Single((await refresher.RefreshAsync(CancellationToken.None)).Results).Outcome);
@@ -433,7 +434,7 @@ public sealed class RefresherTests : IDisposable
         await refresher.RefreshAsync(CancellationToken.None);
 
         // What the metadata service does when provisioning finishes, and an operator editing their own notes.
-        var changed = hyperV.SetNotes(Web01, "Moved to the platform team.\r\n" + Notes.WithIdentity()[(Notes.WithIdentity().IndexOf('#'))..]
+        var changed = hyperV.SetNotes(Web01, "Moved to the platform team.\r\n" + TestNotes.WithIdentity()[(TestNotes.WithIdentity().IndexOf('#'))..]
             .Replace("#proof-metadata-end", "provisioning: { status: complete, at: \"2026-01-01T00:00:00Z\", instance-id: x }\r\n#proof-metadata-end"));
 
         Assert.False(refresher.IdentityChanged(changed));
@@ -449,12 +450,12 @@ public sealed class RefresherTests : IDisposable
     {
         hyperV.Running.Add(Web01);
         await refresher.RefreshAsync(CancellationToken.None);
-        var broken = hyperV.SetNotes(Web01, Notes.WithIdentity(tenant: "a:b"));
+        var broken = hyperV.SetNotes(Web01, TestNotes.WithIdentity(tenant: "a:b"));
 
         Assert.True(refresher.IdentityChanged(broken));
         await refresher.RefreshAsync(CancellationToken.None);
         Assert.False(refresher.IdentityChanged(broken));
-        Assert.True(refresher.IdentityChanged(broken with { Notes = Notes.WithIdentity() }));
+        Assert.True(refresher.IdentityChanged(broken with { Notes = TestNotes.WithIdentity() }));
     }
 
     [Fact]
@@ -584,7 +585,7 @@ public sealed class RefresherTests : IDisposable
     [Fact]
     public async Task GaugesCountVmsByWhatTheirNotesSay()
     {
-        hyperV.Running.AddRange([Web01, Db01, Bare01, Web01 with { Id = Guid.NewGuid().ToString("D"), Notes = Notes.WithIdentity(tenant: "-") }]);
+        hyperV.Running.AddRange([Web01, Db01, Bare01, Web01 with { Id = Guid.NewGuid().ToString("D"), Notes = TestNotes.WithIdentity(tenant: "-") }]);
         await refresher.RefreshAsync(CancellationToken.None);
 
         var gauges = new Dictionary<string, double>();

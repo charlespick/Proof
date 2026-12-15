@@ -1,3 +1,4 @@
+using Proof.Notes;
 using Proof.Refresher.Metadata;
 using Proof.Shared;
 
@@ -138,7 +139,7 @@ public class VmMetadataBlockTests
     {
         var response = Block(Identity + "meta-data:\n  hostname: web01\n").ToResponse(InstanceId, "web01");
 
-        Assert.Equal(new[] { "uuid", "hostname" }, VmMetadataBlock.ServedNames(response));
+        Assert.Equal(new[] { "uuid", "hostname" }, MetadataResponses.ServedNames(response));
         Assert.DoesNotContain("acme", response.MetaData!.Value.GetRawText());
     }
 
@@ -157,8 +158,8 @@ public class VmMetadataBlockTests
     public void ServedNamesListTheInstanceIdThenMetaDataThenDocuments()
     {
         var response = Block("meta-data:\n  a: b\nuser-data: x\nnetwork-data: '{}'\n").ToResponse(InstanceId, "web01");
-        Assert.Equal(new[] { "uuid", "a", "hostname", "user-data", "network-data" }, VmMetadataBlock.ServedNames(response));
-        Assert.Equal(new[] { "uuid", "hostname" }, VmMetadataBlock.ServedNames(Block("").ToResponse(InstanceId, "web01")));
+        Assert.Equal(new[] { "uuid", "a", "hostname", "user-data", "network-data" }, MetadataResponses.ServedNames(response));
+        Assert.Equal(new[] { "uuid", "hostname" }, MetadataResponses.ServedNames(Block("").ToResponse(InstanceId, "web01")));
     }
 
     [Fact]

@@ -17,6 +17,7 @@ Tests use [xUnit v3](https://xunit.net/).
 
 ```
 src/
+  Proof.Notes/        the metadata block in a VM's notes: reading, writing, identity rules (the Proof.Notes NuGet package)
   Proof.Shared/       claim names, token types and the host-to-VM socket protocol
   Proof.Issuer/       the issuer (includes the Dockerfile)
   Proof.Refresher/    the Windows service on each Hyper-V host
@@ -38,10 +39,11 @@ docs/                 user documentation
 | `proof-<version>-x64.msi` | `dotnet build installer/Proof.Client.Installer/Proof.Client.Installer.wixproj -c Release` (Windows) |
 | `proof_<version>_amd64.deb` | `dotnet publish` of `src/Proof.Client` and `src/Proof.Metadata` with `-c Release -r linux-x64` into one folder, then `packaging/debian/build-deb.sh` |
 | `ghcr.io/charlespick/proof-issuer:<version>` | `docker build -f src/Proof.Issuer/Dockerfile .` |
+| `Proof.Notes.<version>.nupkg` | `dotnet pack src/Proof.Notes -c Release` |
 
 `installer/Test-Installers.ps1` installs and removes both MSIs and checks what they do. It changes the machine, so run it on a throwaway one.
 
-[CI](.github/workflows/ci.yml) tests on Windows and Linux and builds every package on every push. A `v*` tag on a commit on `main` also publishes a GitHub release with the MSIs, the `.deb` and `SHA256SUMS`, and pushes the image.
+[CI](.github/workflows/ci.yml) tests on Windows and Linux and builds every package on every push. A `v*` tag on a commit on `main` also publishes a GitHub release with the MSIs, the `.deb` and `SHA256SUMS`, pushes the image, and pushes `Proof.Notes` to nuget.org. The NuGet push uses nuget.org trusted publishing: the policy lives on the nuget.org account named by the repository variable `NUGET_USER`, so the repository holds no API key.
 
 ## Versions
 

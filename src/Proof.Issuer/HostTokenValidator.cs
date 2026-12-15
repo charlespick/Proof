@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Proof.Issuer.Allowlist;
+using Proof.Notes;
 using Proof.Shared;
 
 namespace Proof.Issuer;

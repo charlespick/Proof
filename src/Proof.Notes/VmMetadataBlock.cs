@@ -1,12 +1,11 @@
 using System.Text;
 using System.Text.Json;
-using Proof.Shared;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
-namespace Proof.Refresher.Metadata;
+namespace Proof.Notes;
 
-/// <summary>A metadata block that cannot be used. The message is for the host's log and never quotes a value.</summary>
+/// <summary>A metadata block that cannot be used. The message is for a log and never quotes a value.</summary>
 public sealed class VmMetadataException(string message) : Exception(message);
 
 /// <summary>
@@ -133,8 +132,7 @@ public sealed class VmMetadataBlock
     }
 
     /// <summary>What a VM whose notes have no block is served: what Hyper-V knows about it, and nothing from the notes.</summary>
-    public static MetadataResponse BasicResponse(string instanceId, string? defaultHostname) =>
-        new VmMetadataBlock("", 0, 0).ToResponse(instanceId, defaultHostname) with { Provisioning = ProvisioningStatus.None };
+    public static ServedMetadata ServeWithoutBlock(string? defaultHostname) => new VmMetadataBlock("", 0, 0).Serve(defaultHostname);
 
     /// <summary>
     /// The notes of a VM with no block after it reports provisioning finished: the same notes with the least block
@@ -154,10 +152,10 @@ public sealed class VmMetadataBlock
     }
 
     /// <summary>
-    /// The response to a guest's read. A sensitive value is served only while provisioning is pending: one an operator
+    /// What a guest's read is served. A sensitive value is served only while provisioning is pending: one an operator
     /// adds to a finished VM stays unserved until they set the status back to pending.
     /// </summary>
-    public MetadataResponse ToResponse(string instanceId, string? defaultHostname)
+    public ServedMetadata Serve(string? defaultHostname)
     {
         var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer))
@@ -184,36 +182,7 @@ public sealed class VmMetadataBlock
         }
 
         using var document = JsonDocument.Parse(buffer.ToArray());
-        return new MetadataResponse(
-            MetadataResponseStatus.Ok,
-            instanceId,
-            Provisioning,
-            document.RootElement.Clone(),
-            Served(UserDataKey),
-            Served(NetworkDataKey));
-    }
-
-    /// <summary>What <paramref name="response"/> serves, by the names in the notes: the instance ID, the meta-data, then the other documents.</summary>
-    public static IEnumerable<string> ServedNames(MetadataResponse response)
-    {
-        yield return UuidKey;
-        if (response.MetaData is { ValueKind: JsonValueKind.Object } metaData)
-        {
-            foreach (var property in metaData.EnumerateObject())
-            {
-                yield return property.Name;
-            }
-        }
-
-        if (response.UserData is not null)
-        {
-            yield return UserDataKey;
-        }
-
-        if (response.NetworkData is not null)
-        {
-            yield return NetworkDataKey;
-        }
+        return new ServedMetadata(document.RootElement.Clone(), Served(UserDataKey), Served(NetworkDataKey));
     }
 
     /// <summary>A top-level string, if it is there and may be served.</summary>
@@ -269,6 +238,9 @@ public sealed class VmMetadataBlock
 
         return finished;
     }
+
+    /// <summary>The notes with <paramref name="body"/> between the markers in place of this block's YAML.</summary>
+    internal string WithBody(string body) => notes[..blockStart] + body + notes[blockEnd..];
 
     private static string Timestamp(DateTimeOffset now) => now.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
 
