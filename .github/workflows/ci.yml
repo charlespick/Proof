@@ -218,7 +218,7 @@ jobs:
         with:
           user: ${{ vars.NUGET_USER }}
       - if: needs.version.outputs.release == 'true'
-        run: dotnet nuget push dist/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push dist/*.nupkg --skip-duplicate --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
 

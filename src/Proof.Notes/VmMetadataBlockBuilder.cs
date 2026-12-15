@@ -59,12 +59,24 @@ public sealed class VmMetadataBlockBuilder
         }
 
         var check = VmMetadataBlock.Find(result);
-        if (check is null || check.Provisioning != ProvisioningStatus.Pending || !Equals(check.Identity, Identity) || check.SensitiveCount != SensitiveCount)
+        if (check is null || check.Provisioning != ProvisioningStatus.Pending || !Equals(check.Identity, Identity) || check.SensitiveCount != SensitiveCount || !ReadsBack(check.Serve(null)))
         {
             throw new VmMetadataException("Writing the block did not leave the expected YAML, so the notes were not changed.");
         }
 
         return result;
+    }
+
+    /// <summary>YAML reads every line break as LF, so values are compared with theirs made LF too.</summary>
+    private bool ReadsBack(ServedMetadata served)
+    {
+        static string? Lf(string? value) => value?.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
+
+        var metaData = served.MetaData.EnumerateObject().ToList();
+        return metaData.Count == MetaData.Count
+            && metaData.Zip(MetaData).All(p => p.First.Name == p.Second.Key && p.First.Value.GetString() == Lf(p.Second.Value.Value))
+            && served.UserData == Lf(UserData?.Value)
+            && served.NetworkData == Lf(NetworkData?.Value);
     }
 
     private int SensitiveCount =>

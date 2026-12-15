@@ -89,6 +89,17 @@ public class VmMetadataBlockBuilderTests
     }
 
     [Fact]
+    public void LineEndingsInAValueReadBackAsLf()
+    {
+        var notes = new VmMetadataBlockBuilder { UserData = "a\r\nb\r\n" }.ApplyTo(null);
+        Assert.Equal("a\nb\n", VmMetadataBlock.Find(notes)!.Serve(null).UserData);
+    }
+
+    [Fact]
+    public void RefusesAValueThatWouldNotReadBack() =>
+        Assert.Throws<VmMetadataException>(() => new VmMetadataBlockBuilder { UserData = "\n" }.ApplyTo(null));
+
+    [Fact]
     public void RefusesNotesHyperVWouldNotKeep()
     {
         var builder = new VmMetadataBlockBuilder { UserData = new string('x', VmMetadataBlockBuilder.MaxNotesLength) };
