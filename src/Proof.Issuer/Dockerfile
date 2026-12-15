@@ -18,10 +18,12 @@ WORKDIR /src
 
 COPY global.json Directory.Build.props ./
 COPY build/ build/
+COPY src/Proof.Notes/Proof.Notes.csproj src/Proof.Notes/packages.lock.json src/Proof.Notes/
 COPY src/Proof.Shared/Proof.Shared.csproj src/Proof.Shared/packages.lock.json src/Proof.Shared/
 COPY src/Proof.Issuer/Proof.Issuer.csproj src/Proof.Issuer/packages.lock.json src/Proof.Issuer/
 RUN dotnet restore src/Proof.Issuer/Proof.Issuer.csproj -a $TARGETARCH --locked-mode
 
+COPY src/Proof.Notes/ src/Proof.Notes/
 COPY src/Proof.Shared/ src/Proof.Shared/
 COPY src/Proof.Issuer/ src/Proof.Issuer/
 RUN dotnet publish src/Proof.Issuer/Proof.Issuer.csproj -c Release -a $TARGETARCH --no-restore -o /app \
