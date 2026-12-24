@@ -9,7 +9,7 @@
 
 # The SDK stage runs on the build machine and cross-compiles, so a multi-platform build needs no emulation.
 # The SDK global.json pins: its bundled packages (ILLink) are in the lock files.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.302 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 ARG TARGETARCH
 # The context has no .git, so the version comes in as arguments (build/Version.targets).
 ARG VERSION=0.0.0-0.dev.0
@@ -29,7 +29,7 @@ COPY src/Proof.Issuer/ src/Proof.Issuer/
 RUN dotnet publish src/Proof.Issuer/Proof.Issuer.csproj -c Release -a $TARGETARCH --no-restore -o /app \
       -p:DebugType=none -p:ProofVersion=$VERSION -p:ProofCommit=$COMMIT
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled
 ARG VERSION=0.0.0-0.dev.0
 LABEL org.opencontainers.image.title="proof-issuer" \
       org.opencontainers.image.description="Proof issuer: trades Hyper-V host tokens for audience-specific JWTs" \
