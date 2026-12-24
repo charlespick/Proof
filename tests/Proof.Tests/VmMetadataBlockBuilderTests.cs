@@ -97,7 +97,7 @@ public class VmMetadataBlockBuilderTests
 
     [Fact]
     public void RefusesAValueThatWouldNotReadBack() =>
-        Assert.Throws<VmMetadataException>(() => new VmMetadataBlockBuilder { UserData = "\n" }.ApplyTo(null));
+        Assert.Throws<VmMetadataException>(() => new VmMetadataBlockBuilder { UserData = "a\u0085b" }.ApplyTo(null));
 
     [Fact]
     public void RefusesNotesHyperVWouldNotKeep()

@@ -21,6 +21,7 @@ public sealed class WorkerTests : IAsyncDisposable
     private readonly ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
     private readonly ServiceProvider services = new ServiceCollection().AddMetrics().BuildServiceProvider();
     private readonly FakeHyperV hyperV = new();
+    private TokenRefresher? refresher;
     private Worker? worker;
 
     private async Task StartWorkerAsync(TimeSpan? retryDelay = null)
@@ -28,7 +29,7 @@ public sealed class WorkerTests : IAsyncDisposable
         var options = Options.Create(new RefresherOptions { IssuerUrl = TestHost.IssuerUrl, HostId = "hv-host-01" });
         Assert.Equal(TimeSpan.FromMinutes(5), options.Value.ScanInterval);
         var signer = new HostTokenSigner(key, options);
-        var refresher = new TokenRefresher(hyperV, signer, TimeProvider.System, services.GetRequiredService<IMeterFactory>(), NullLogger<TokenRefresher>.Instance);
+        refresher = new TokenRefresher(hyperV, signer, TimeProvider.System, services.GetRequiredService<IMeterFactory>(), NullLogger<TokenRefresher>.Instance);
         worker = new Worker(refresher, signer, hyperV, options, TimeProvider.System, NullLogger<Worker>.Instance)
         {
             RetryDelay = retryDelay ?? TimeSpan.FromSeconds(30),
@@ -109,6 +110,9 @@ public sealed class WorkerTests : IAsyncDisposable
         hyperV.Running.Add(Web01);
         await StartWorkerAsync();
         await WaitUntil(() => hyperV.HasToken(Web01), "the first pass");
+
+        // The token is there before the pass ends, and until it ends every notes change counts as an identity change.
+        await WaitUntil(() => !refresher!.IdentityChanged(Web01), "the first pass to end");
         var listings = hyperV.Listings;
 
         hyperV.SetNotes(Web01, "Edited by an operator.\r\n" + Web01.Notes);
