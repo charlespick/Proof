@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/icon.svg" width="160" alt="Proof icon">
+</p>
+
 # Proof
 
 Proof is an OIDC-compliant workload identity provider and instance metadata service for Hyper-V. It gives every VM a verifiable identity without passwords, API keys or any secret baked into an image, and it provisions VMs with cloud-init or Cloudbase-Init the way a public cloud does.
